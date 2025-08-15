@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GIVY Lite v4.3.3 — Thème violet (unique)</title>
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#7856FF">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script defer src="https://unpkg.com/dayjs@1.11.11/dayjs.min.js"></script>
+  <script defer src="https://unpkg.com/dayjs@1.11.11/plugin/relativeTime.js"></script>
+  <script defer src="https://unpkg.com/dayjs@1.11.11/locale/fr.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="appbar">
+    <div class="brand">
+      <div class="logo">G</div>
+      <div class="wordmark">GIVY</div>
+      <span class="tag">v4.3.3</span>
+    </div>
+    <nav class="tabs">
+      <button id="tab-map" class="tab active"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>Carte</span></button>
+      <button id="tab-feed" class="tab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12"/><path d="M8 12h12"/><path d="M8 18h12"/><circle cx="4" cy="6" r="1.5"/><circle cx="4" cy="12" r="1.5"/><circle cx="4" cy="18" r="1.5"/></svg><span>Demandes</span></button>
+      <button id="tab-messages" class="tab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 1 1-3.1-6.6L21 6v5.5Z"/></svg><span>Messages</span></button>
+      <button id="tab-profil" class="tab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21a8 8 0 1 0-16 0"/><circle cx="12" cy="7" r="4"/></svg><span>Profil</span></button>
+      <span class="ink" aria-hidden></span>
+    </nav>
+    <div class="app-actions">
+      <button id="btnCookiePrefs" class="btn tiny">Cookies</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="screen-map" class="screen active">
+      <div id="map" class="elev"></div>
+
+      <div class="floating elev">
+        <div class="grid-3">
+          <div class="control">
+            <label for="radius">Rayon</label>
+            <input id="radius" class="range" type="range" min="200" max="2500" step="100" value="800">
+            <div class="center-row"><div class="pill" id="radiusLabel">800 m</div></div>
+          </div>
+          <div class="control">
+            <label for="categoryFilter">Catégories</label>
+            <select id="categoryFilter" class="input">
+              <option value="">Toutes</option>
+              <option value="meubles">Meubles</option>
+              <option value="vetements">Vêtements</option>
+              <option value="electro">Électroménager</option>
+              <option value="divers">Divers</option>
+            </select>
+          </div>
+          <div class="control">
+            <label for="mapStyle">Style de carte</label>
+            <select id="mapStyle" class="input">
+              <option value="light_all" selected>Standard</option>
+              <option value="light_nolabels">Clean (sans labels)</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions between">
+          <div class="left">
+            <button id="btnLocate" class="btn ghost">📍 Recentrer</button>
+            <button id="btnPickPos" class="btn ghost">✛ Définir ma position</button>
+          </div>
+          <div class="right">
+            <button id="newRequest" class="btn primary"><span class="plus">＋</span> Publier une demande</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-feed" class="screen">
+      <h2 class="title">Demandes à proximité</h2>
+      <div id="feed" class="grid"></div>
+    </section>
+
+    <section id="screen-messages" class="screen">
+      <h2 class="title">Messagerie</h2>
+      <div id="conversations" class="grid"></div>
+      <div id="chat" class="hidden elev chat">
+        <div id="chatHeader" class="chat-header"></div>
+        <div id="chatMessages" class="chat-messages"></div>
+        <div id="chatComposer" class="chat-composer">
+          <input type="text" id="chatInput" placeholder="Écrire un message…" />
+          <button id="chatSend" class="btn primary">Envoyer</button>
+        </div>
+      </div>
+      <p class="hint">La messagerie s’active après l’acceptation d’une proposition.</p>
+    </section>
+
+    <section id="screen-profil" class="screen">
+      <div class="profile-hero">
+        <div class="avatar" id="avatar">G</div>
+        <div class="hero-text">
+          <h2 id="displayName">Invité</h2>
+          <p class="muted">Bienvenue sur GIVY — échanges locaux, simples et fun.</p>
+        </div>
+      </div>
+
+      <div class="profile-grid">
+        <div class="profile elev section">
+          <h3 class="section-title">Informations</h3>
+          <div class="form-grid">
+            <label>Nom d’utilisateur</label>
+            <input id="username" class="input" placeholder="Ex : Alex75" />
+            <label>Centres d’intérêt</label>
+            <div class="chips">
+              <label class="chip"><input type="checkbox" class="interest" value="meubles" checked> Meubles</label>
+              <label class="chip"><input type="checkbox" class="interest" value="vetements" checked> Vêtements</label>
+              <label class="chip"><input type="checkbox" class="interest" value="electro"> Électroménager</label>
+              <label class="chip"><input type="checkbox" class="interest" value="divers"> Divers</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="elev section">
+          <h3 class="section-title">Confiance & statut</h3>
+          <div class="stats">
+            <div class="stat"><div class="label">Score vendeur</div><div class="value" id="sellerScore">—</div></div>
+            <div class="stat"><div class="label">Score acheteur</div><div class="value" id="buyerScore">—</div></div>
+            <div class="stat"><div class="label">Niveau</div><div class="badge-ghost" id="trustBadge">Débutant</div></div>
+          </div>
+        </div>
+
+        <div class="elev section">
+          <h3 class="section-title">Préférences</h3>
+          <div class="two-col">
+            <div class="card-lite">
+              <button id="clearData" class="btn ghost full">Effacer mes données locales</button>
+            </div>
+            <div class="card-lite"></div>
+          </div>
+          <div class="actions end">
+            <button id="saveProfile" class="btn primary">Enregistrer</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <button id="fab" class="fab" title="Publier une demande">＋</button>
+
+  <!-- Cookie banner -->
+  <div id="cookieBanner" class="cookie-banner hidden" role="dialog" aria-live="polite">
+    <div class="cookie-text">
+      Nous utilisons des cookies pour améliorer l’expérience (mesure d’audience, personnalisation). <button id="cookieMore" class="link-inline">Paramètres</button>
+    </div>
+    <div class="cookie-actions">
+      <button id="cookieDecline" class="btn ghost tiny">Refuser</button>
+      <button id="cookieAccept" class="btn primary tiny">Accepter</button>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="links">
+      <button class="link" data-modal="about">Qui sommes-nous</button>
+      <button class="link" data-modal="terms">CGU</button>
+      <button class="link" data-modal="legal">Mentions légales</button>
+      <button class="link" data-modal="privacy">Confidentialité</button>
+      <button class="link" data-modal="cookies">Préférences cookies</button>
+      <button class="link" data-modal="faq">FAQ</button>
+      <button class="link" data-modal="contact">Contact</button>
+    </div>
+    <small>© GIVY — Prototype démo. Aucune donnée n’est transmise à un serveur.</small>
+  </footer>
+
+  <!-- LEGAL MODALS -->
+  <dialog id="modal-about" class="modal legal"><form method="dialog"><h3>Qui sommes-nous</h3><p><strong>GIVY</strong> met en relation des voisins pour des achats/ventes locales sécurisées. Remplace ce texte par ta présentation.</p><menu><button class="btn primary">Fermer</button></menu></form></dialog>
+  <dialog id="modal-terms" class="modal legal"><form method="dialog"><h3>Conditions Générales d’Utilisation (CGU)</h3><ol><li>Objet</li><li>Compte & responsabilité</li><li>Contenus interdits</li><li>Transactions</li><li>Modération</li><li>Responsabilité</li><li>Signalement</li><li>Résiliation</li><li>Contact</li></ol><menu><button class="btn primary">Fermer</button></menu></form></dialog>
+  <dialog id="modal-legal" class="modal legal"><form method="dialog"><h3>Mentions légales</h3><ul><li>Éditeur</li><li>Directeur</li><li>Hébergeur</li><li>Contact</li></ul><menu><button class="btn primary">Fermer</button></menu></form></dialog>
+  <dialog id="modal-privacy" class="modal legal"><form method="dialog"><h3>Politique de confidentialité</h3><ol><li>Données</li><li>Base légale</li><li>Durées</li><li>Destinataires</li><li>Transferts</li><li>Droits</li><li>Cookies</li></ol><menu><button class="btn primary">Fermer</button></menu></form></dialog>
+  <dialog id="modal-cookies" class="modal legal"><form method="dialog"><h3>Préférences cookies</h3><label class="switch"><input type="checkbox" id="ckAnalytics"><span>Mesure d’audience</span></label><label class="switch"><input type="checkbox" id="ckPersonalization"><span>Personnalisation</span></label><menu><button class="btn ghost" value="cancel" id="cookieCancel">Annuler</button><button id="saveCookies" class="btn primary" value="confirm">Enregistrer</button></menu></form></dialog>
+  <dialog id="modal-faq" class="modal legal"><form method="dialog"><h3>FAQ</h3><details open><summary>Publier une demande</summary><p>Depuis la carte, clique “Publier une demande”.</p></details><menu><button class="btn primary">Fermer</button></menu></form></dialog>
+
+  <!-- Functional modals -->
+  <dialog id="modalNew" class="modal contrast">
+    <form method="dialog" id="newForm">
+      <h3>Nouvelle demande</h3>
+      <div class="grid-2">
+        <label>Titre <input class="input" name="title" required maxlength="60" placeholder="Ex : Chaise de bureau"/></label>
+        <label>Catégorie
+          <select class="input" name="category" required>
+            <option value="meubles">Meubles</option>
+            <option value="vetements">Vêtements</option>
+            <option value="electro">Électroménager</option>
+            <option value="divers">Divers</option>
+          </select>
+        </label>
+      </div>
+      <label>Budget max (€) <input class="input" name="budget" type="number" min="1" required /></label>
+      <label>Description (optionnel)<textarea class="textarea" name="desc" rows="4" placeholder="Décrivez l’objet recherché, l’état, une référence…"></textarea></label>
+      <label class="uploader">
+        <span>Photos de référence (jusqu’à 3)</span>
+        <input type="file" name="photos" accept="image/*" capture="environment" multiple />
+        <div id="previewNew" class="preview-row"></div>
+      </label>
+      <menu>
+        <button class="btn ghost" type="button" id="newCancel">Annuler</button>
+        <button class="btn primary" value="confirm">Publier (15 min)</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <dialog id="modalOffer" class="modal contrast">
+    <form method="dialog" id="offerForm">
+      <h3>Proposer un produit</h3>
+      <div id="offerTarget" class="offer-target"></div>
+      <label>Prix proposé (€) <input class="input" name="price" type="number" min="1" required /></label>
+      <label>Message (optionnel)<textarea class="textarea" name="msg" rows="3" placeholder="Ex : Bon état, à récupérer aujourd’hui."></textarea></label>
+      <label class="uploader">
+        <span>Photos du produit (jusqu’à 3)</span>
+        <input type="file" name="photos" accept="image/*" capture="environment" multiple />
+        <div id="previewOffer" class="preview-row"></div>
+      </label>
+      <menu>
+        <button class="btn ghost" type="button" id="offerCancel">Annuler</button>
+        <button class="btn primary" value="confirm">Envoyer la proposition</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <dialog id="modalPayment" class="modal contrast">
+    <form method="dialog" id="paymentForm">
+      <h3>Paiement sécurisé (démo)</h3>
+      <p>Escrow simulé : un code unique est généré, à donner lors de la rencontre pour débloquer les fonds.</p>
+      <div class="escrow">Code de déblocage : <strong id="escrowCode">—</strong></div>
+      <menu><button value="close" class="btn primary">Fermer</button></menu>
+    </form>
+  </dialog>
+</body>
+</html>
